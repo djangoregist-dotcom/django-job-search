@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пошук роботи</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary fs-4" href="{% url 'job_list' %}">JobSearch 🔍</a>
+            
+            <div class="d-flex align-items-center">
+                <a href="{% url 'job_create' %}" class="btn btn-success me-3">
+                    + Додати вакансію
+                </a>
+                <a href="/admin/" class="btn btn-outline-secondary btn-sm" target="_blank">
+                    Admin
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                
+                <h1 class="text-center mb-4 fw-bold text-dark">Знайди роботу мрії</h1>
+
+                <div class="card p-4 mb-5 shadow-sm border-0">
+                    <form method="get" action="{% url 'job_list' %}" class="row g-2">
+                        <div class="col-md-9">
+                            <input type="text" name="q" class="form-control form-control-lg" 
+                                   placeholder="Яку вакансію шукаєш? (наприклад: Python, Driver...)"
+                                   value="{{ request.GET.q }}">
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-primary btn-lg w-100">Шукати</button>
+                        </div>
+                    </form>
+                </div>
+
+                <h3 class="mb-3 text-secondary">Останні вакансії:</h3>
+                
+                <div class="list-group mb-5">
+                    {% for job in jobs %}
+                        <a href="#" class="list-group-item list-group-item-action mb-3 shadow-sm rounded border-0 p-4">
+                            <div class="d-flex w-100 justify-content-between align-items-center">
+                                <h4 class="mb-1 text-primary">{{ job.title }}</h4>
+                                <small class="text-muted bg-light px-2 py-1 rounded border">
+                                    {{ job.get_employment_type_display }}
+                                </small>
+                            </div>
+                            
+                            <p class="mb-2 mt-2 fw-bold text-dark">
+                                🏢 {{ job.company }} &nbsp;|&nbsp; 📍 {{ job.location }}
+                            </p>
+                            
+                            <p class="mb-3 text-secondary">
+                                {{ job.description|truncatewords:25 }}
+                            </p>
+                            
+                            <div class="d-flex justify-content-between align-items-end">
+                                <span class="badge bg-success fs-6 p-2">
+                                    {% if job.salary_min %}
+                                        💵 ${{ job.salary_min }} 
+                                        {% if job.salary_max %} - ${{ job.salary_max }}{% endif %}
+                                    {% else %}
+                                        За домовленістю
+                                    {% endif %}
+                                </span>
+                                <small class="text-muted">Опубліковано: {{ job.created_at|date:"d.m.Y" }}</small>
+                            </div>
+                        </a>
+                    {% empty %}
+                        <div class="text-center py-5">
+                            <h4 class="text-muted">Поки що вакансій немає 😔</h4>
+                            <p>Станьте першим, хто розмістить оголошення!</p>
+                            <a href="{% url 'job_create' %}" class="btn btn-outline-primary">Додати вакансію</a>
+                        </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
